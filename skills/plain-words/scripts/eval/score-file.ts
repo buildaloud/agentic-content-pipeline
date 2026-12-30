@@ -2,7 +2,7 @@
 // bin/tone). The multi-file aggregate report lives at run.ts; this is the
 // one-shot gate check for a draft.
 import { readFileSync } from 'node:fs';
-import { scoreText, type ScoreOptions, type ToneMetrics, type ToneMode } from './tone-grader.ts';
+import { scoreText, titleTells, type ScoreOptions, type ToneMetrics, type ToneMode } from './tone-grader.ts';
 
 // Mirrors the gate documented in skills/plain-words/SKILL.md: shipped prose
 // must score aiScore < 15 with zero banned-phrase hits, in either mode.
@@ -15,9 +15,15 @@ function stripFrontmatter(md: string): string {
   return (m ? md.slice(m[0].length) : md).trim();
 }
 
+function frontmatterField(md: string, name: string): string {
+  const front = md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  return front.match(new RegExp(`^${name}:\\s*(.*)$`, 'm'))?.[1] ?? '';
+}
+
 export interface FileScoreResult {
   file: string;
   metrics: ToneMetrics;
+  titleTells: string[];
   pass: boolean;
 }
 
@@ -25,8 +31,9 @@ export function scoreFile(filePath: string, opts: ScoreOptions = {}): FileScoreR
   const raw = readFileSync(filePath, 'utf-8');
   const body = stripFrontmatter(raw);
   const metrics = scoreText(body, opts);
-  const pass = metrics.banned === 0 && metrics.aiScore < AI_SCORE_GATE;
-  return { file: filePath, metrics, pass };
+  const tells = titleTells(frontmatterField(raw, 'title'), frontmatterField(raw, 'description'));
+  const pass = metrics.banned === 0 && metrics.aiScore < AI_SCORE_GATE && tells.length === 0;
+  return { file: filePath, metrics, titleTells: tells, pass };
 }
 
 function parseArgs(argv: string[]): { mode: ToneMode; files: string[] } | null {

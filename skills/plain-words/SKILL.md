@@ -132,6 +132,8 @@ bin/tone /abs/path/to/draft.md                       # from this skill's base di
 
 It prints the metrics, the mode and PASS or FAIL against the `aiScore < 15` gate, and exits 1 on a FAIL. Human mode's calibration corpus is the consumer's own `toneCorpusDir` (see Eval).
 
+**Titles count too.** For a file with frontmatter, `bin/tone` also checks `title` and `description`. Either of these fails the file: "quietly", or a colon followed by a clipped pair (": Five Tools, No Buyer"). Say what happened instead: "Our Blog Automation Ran for 7 Weeks and Published Nothing".
+
 **Score only the prose you ship.** Headers, rulers, editor notes and scaffolding count as fragments and skew the result. Strip to the body text first.
 
 **Reading the score.** Every weight is in `WEIGHTS` in `scripts/eval/tone-grader.ts`; each term is points per hit up to a cap.

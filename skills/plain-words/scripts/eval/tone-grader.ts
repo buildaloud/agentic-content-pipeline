@@ -78,8 +78,9 @@ const TRANSITIONS = ['furthermore', 'moreover', 'additionally', 'consequently', 
 const INFLATION = [
   'fundamentally', 'essentially', 'inherently', 'ultimately', 'profoundly',
   'undeniably', 'undoubtedly', 'seamlessly', 'effortlessly', 'remarkably',
-  'critically important', 'deeply personal', 'truly unique',
+  'critically important', 'deeply personal', 'truly unique', 'quietly',
 ];
+const TITLE_TELLS = [/:\s+[^:,]+,\s+(?:no|not|zero|never|without)\b/gi, /\bquietly\b/gi];
 // Performative/bad-movie-dialogue register — three families below. A real
 // rewrite-queue draft read "too many quips, too much sales speak, trying too
 // hard, sounds like a bad actor, a bad movie dialogue." Weights below were
@@ -291,6 +292,10 @@ function longSentenceHits(text: string): string[] {
   const parts = allParagraphs(text).flatMap((p) =>
     sentencesOf(p.split('\n').map((l) => l.trim()).filter(isProseLine).join(' ')));
   return parts.filter((s) => (s.match(/\b[\w'-]+\b/g) ?? []).length > LONG_SENTENCE_WORDS).map((s) => s.slice(0, 90));
+}
+
+export function titleTells(...lines: string[]): string[] {
+  return lines.flatMap((line) => TITLE_TELLS.flatMap((re) => regexHits(line, re)));
 }
 
 export type ToneMode = 'plain' | 'human';

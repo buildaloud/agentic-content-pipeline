@@ -42,6 +42,29 @@ describe('scoreFile', () => {
     expect(result.metrics.aiVocab).toBe(0);
   });
 
+  it('fails a title that puts a clipped "X, no Y" after a colon', () => {
+    const file = makeTmpFile('---\ntitle: "Why Imports Break: Five Tools, No Buyer"\n---\n\nA short, plain sentence.\n');
+    const result = scoreFile(file);
+    expect(result.titleTells).toEqual([': Five Tools, No']);
+    expect(result.pass).toBe(false);
+  });
+
+  it('fails "quietly" in a title or a description', () => {
+    const title = makeTmpFile('---\ntitle: Why Imports Quietly Break\n---\n\nA short, plain sentence.\n');
+    const description = makeTmpFile('---\ntitle: Imports\ndescription: "They fail quietly."\n---\n\nA short, plain sentence.\n');
+    expect(scoreFile(title).titleTells).toEqual(['Quietly']);
+    expect(scoreFile(description).titleTells).toEqual(['quietly']);
+    expect(scoreFile(description).pass).toBe(false);
+  });
+
+  it('passes plain titles, with or without a colon', () => {
+    for (const title of ['Our Import Ran for 7 Weeks and Saved Nothing', 'GPT vs Claude for Coding: What Actually Shipped']) {
+      const result = scoreFile(makeTmpFile(`---\ntitle: "${title}"\n---\n\nA short, plain sentence.\n`));
+      expect(result.titleTells).toEqual([]);
+      expect(result.pass).toBe(true);
+    }
+  });
+
   it('scoreFile passes mode through', () => {
     const file = makeTmpFile('A short, plain sentence.\n');
     expect(scoreFile(file).metrics.mode).toBe('plain');
